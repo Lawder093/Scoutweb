@@ -123,79 +123,24 @@ button {
 }
 
 .site-header {
-  padding-left: max(0.75rem, env(safe-area-inset-left));
-  padding-right: max(0.75rem, env(safe-area-inset-right));
-  padding-top: max(0.75rem, calc(0.75rem + env(safe-area-inset-top)));
+  padding-left: 0;
+  padding-right: 0;
+  padding-top: env(safe-area-inset-top);
 }
 
 .site-header__surface {
-  --glass-background: rgb(255 255 255 / 0.72);
-  --glass-border: rgb(29 43 52 / 0.16);
-  --glass-foreground: var(--color-ink);
-  --glass-shadow: 0 12px 32px rgb(29 43 52 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.86);
-  background-color: var(--glass-background);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  color: var(--glass-foreground);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.site-header__surface::before {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.46), transparent 42%, rgb(255 255 255 / 0.08));
-  content: "";
-  pointer-events: none;
-}
-
-.site-header__surface > * {
-  position: relative;
-  z-index: 1;
-}
-
-.site-header__surface[data-tone="dark"] {
-  --glass-background: rgb(12 15 19 / 0.7);
-  --glass-border: rgb(255 255 255 / 0.2);
-  --glass-foreground: rgb(255 255 255);
-  --glass-shadow: 0 12px 32px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.18);
-}
-
-.site-header__surface[data-tone="dark"]::before {
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.14), transparent 42%, rgb(0 0 0 / 0.2));
-}
-
-.site-header__surface[data-state="open"] {
-  --glass-background: rgb(255 255 255 / 0.93);
-  -webkit-backdrop-filter: blur(30px) saturate(140%);
-  backdrop-filter: blur(30px) saturate(140%);
-}
-
-.site-header__surface[data-tone="dark"][data-state="open"] {
-  --glass-background: rgb(12 15 19 / 0.93);
+  background-color: #1d1d1f;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  color: white;
 }
 
 .site-header__desktop-nav a[aria-current="page"] {
-  box-shadow: inset 0 -2px currentColor;
+  color: var(--color-accent);
 }
 
 .site-header__logo {
-  background: rgb(255 255 255 / 0.96);
-  box-shadow: inset 0 0 0 1px rgb(29 43 52 / 0.08);
-}
-
-@supports not ((backdrop-filter: blur(1px))) {
-  .site-header__surface {
-    --glass-background: rgb(255 255 255 / 0.96);
-  }
-
-  .site-header__surface[data-tone="dark"] {
-    --glass-background: rgb(12 15 19 / 0.96);
-  }
+  background: white;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18);
 }
 
 .cde-navigation {
@@ -366,9 +311,9 @@ main:focus { outline: none; }
 
 @media (min-width: 640px) {
   .site-header {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-    padding-top: 1rem;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: env(safe-area-inset-top);
   }
 
   .cde-navigation { top: 5rem; }

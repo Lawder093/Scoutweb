@@ -19,68 +19,6 @@ const navigation = [
 const loginItem = { label: "Entrar", href: "/login" };
 const mobileNavigation = [...navigation, { label: "Súmate", href: "/sumate" }, loginItem];
 
-type GlassTone = "light" | "dark";
-
-function parseBackgroundColor(color: string) {
-  const channels = color.match(/[\d.]+/g)?.map(Number);
-
-  if (!channels || channels.length < 3) {
-    return null;
-  }
-
-  const [red, green, blue] = channels;
-  const alpha = channels[3] ?? 1;
-  const luminance = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
-
-  return { alpha, luminance };
-}
-
-function detectGlassTone(): GlassTone {
-  const header = document.querySelector<HTMLElement>(".site-header");
-  const headerBottom = header?.getBoundingClientRect().bottom ?? 74;
-  const sampleY = Math.min(window.innerHeight - 1, Math.max(0, headerBottom + 8));
-  const sampleXs = [window.innerWidth * 0.2, window.innerWidth * 0.5, window.innerWidth * 0.8];
-  const tones: GlassTone[] = [];
-
-  for (const sampleX of sampleXs) {
-    const elements = document.elementsFromPoint(sampleX, sampleY);
-
-    for (const element of elements) {
-      if (element.closest(".site-header")) {
-        continue;
-      }
-
-      const themedSurface = element.closest("[data-glass-tone]") as HTMLElement | null;
-      const explicitTone = themedSurface?.dataset.glassTone;
-
-      if (explicitTone === "dark" || explicitTone === "light") {
-        tones.push(explicitTone);
-        break;
-      }
-
-      let current: HTMLElement | null = element as HTMLElement;
-
-      while (current && current !== document.body) {
-        const background = parseBackgroundColor(getComputedStyle(current).backgroundColor);
-
-        if (background && background.alpha >= 0.55) {
-          tones.push(background.luminance < 0.46 ? "dark" : "light");
-          break;
-        }
-
-        current = current.parentElement;
-      }
-
-      if (tones.length >= sampleXs.indexOf(sampleX) + 1) {
-        break;
-      }
-    }
-  }
-
-  const darkToneCount = tones.filter((tone) => tone === "dark").length;
-  return tones.length > 0 && darkToneCount > tones.length / 2 ? "dark" : "light";
-}
-
 function resetScrollPosition() {
   window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   document.documentElement.scrollTop = 0;
@@ -91,7 +29,6 @@ export function SiteHeader() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const [glassTone, setGlassTone] = useState<GlassTone>("light");
 
   useEffect(() => {
     const previousScrollRestoration = window.history.scrollRestoration;
@@ -156,32 +93,6 @@ export function SiteHeader() {
     return () => window.removeEventListener("resize", closeMenuOnDesktop);
   }, []);
 
-  useEffect(() => {
-    const updateGlassTone = () => {
-      setGlassTone(detectGlassTone());
-    };
-
-    let frame: number | null = null;
-    const scheduleUpdate = () => {
-      if (frame !== null) return;
-
-      frame = window.requestAnimationFrame(() => {
-        frame = null;
-        updateGlassTone();
-      });
-    };
-
-    updateGlassTone();
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate);
-
-    return () => {
-      window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
-      if (frame !== null) window.cancelAnimationFrame(frame);
-    };
-  }, [isOpen, pathname]);
-
   const isActive = (href: string) => href === "/" ? pathname === "/" : pathname.startsWith(href);
   const handleNavigation = (href: string) => {
     setIsOpen(false);
@@ -189,22 +100,20 @@ export function SiteHeader() {
       resetScrollPosition();
     }
   };
-  const isDarkGlass = glassTone === "dark";
-  const navBaseClass = isDarkGlass ? "text-white/80 hover:text-white" : "text-ink/70 hover:text-primary";
-  const navActiveClass = isDarkGlass ? "font-extrabold text-white" : "font-extrabold text-primary";
-  const mobileNavBaseClass = isDarkGlass ? "text-white/80 hover:bg-white/10 hover:text-white" : "text-ink/75 hover:bg-secondary/10 hover:text-secondary";
+  const navBaseClass = "text-white/70 hover:text-white";
+  const navActiveClass = "font-extrabold text-white";
+  const mobileNavBaseClass = "text-white/80 hover:bg-white/10 hover:text-white";
 
   return (
-    <header className="site-header fixed inset-x-0 top-0 z-50" data-glass-tone={glassTone}>
-      {isOpen && <button type="button" aria-label="Cerrar menú" className="fixed inset-0 z-40 bg-ink/45 backdrop-blur-[2px] md:hidden" onClick={() => setIsOpen(false)} />}
+    <header className="site-header fixed inset-x-0 top-0 z-50">
+      {isOpen && <button type="button" aria-label="Cerrar menú" className="fixed inset-0 z-40 bg-black/60 md:hidden" onClick={() => setIsOpen(false)} />}
       <div
-        className="site-header__surface relative z-50 mx-auto max-w-[1240px] rounded-[1.35rem] px-3 transition-[background-color,box-shadow,border-color,color] duration-300 sm:px-5"
-        data-tone={glassTone}
+        className="site-header__surface relative z-50 w-full"
         data-state={isOpen ? "open" : "closed"}
       >
-        <div className="flex min-h-[66px] flex-wrap items-center justify-between gap-y-2 py-1.5 md:py-2 xl:min-h-[66px] xl:flex-nowrap xl:gap-y-0 xl:py-0">
-          <Link href="/" scroll={false} className="focus-ring order-1 flex shrink-0 items-center gap-3 rounded-full" onClick={() => handleNavigation("/")}>
-            <span className="site-header__logo block rounded-lg px-2 py-1"><Image src="/images/ccep-logo-horizontal.png" alt="Comunidad Crítica de Escultismo Popular" width={315} height={108} className="h-9 w-auto sm:h-10" /></span>
+        <div className="site-header__inner mx-auto flex min-h-[64px] w-[min(calc(100%-2rem),1240px)] flex-wrap items-center justify-between gap-y-2 md:min-h-[68px] md:gap-y-0">
+          <Link href="/" scroll={false} className="focus-ring order-1 flex shrink-0 items-center rounded-md" onClick={() => handleNavigation("/")}>
+            <span className="site-header__logo block overflow-hidden rounded-md"><Image src="/icon.jpg" alt="Comunidad Crítica de Escultismo Popular" width={32} height={32} className="h-8 w-8 object-cover" priority /></span>
           </Link>
 
           <nav className="site-header__desktop-nav order-3 hidden items-center gap-0.5 md:mt-2 md:basis-full md:justify-center md:border-t md:pt-2 md:flex xl:order-2 xl:mt-0 xl:basis-auto xl:justify-start xl:border-t-0 xl:pt-0" aria-label="Navegación principal">
@@ -213,7 +122,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 scroll={false}
-                className={`focus-ring whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors lg:px-3.5 ${navBaseClass} ${isActive(item.href) ? navActiveClass : ""}`}
+                className={`focus-ring whitespace-nowrap px-3 py-2 text-xs font-semibold transition-colors lg:px-3.5 ${navBaseClass} ${isActive(item.href) ? navActiveClass : ""}`}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 onClick={() => handleNavigation(item.href)}
               >
@@ -223,7 +132,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="order-2 flex items-center gap-2 xl:order-3 xl:gap-3">
-            <Link href="/sumate" scroll={false} onClick={() => handleNavigation("/sumate")} className={`focus-ring hidden rounded-full px-3 py-2.5 text-[10px] font-bold uppercase tracking-[0.1em] transition-transform hover:-translate-y-0.5 md:block lg:px-5 lg:py-3 lg:text-xs lg:tracking-[0.12em] ${isDarkGlass ? "bg-white text-ink" : "bg-ink text-white"}`}>
+            <Link href="/sumate" scroll={false} onClick={() => handleNavigation("/sumate")} className="focus-ring hidden px-2 py-2.5 text-[10px] font-bold uppercase tracking-[0.1em] text-accent transition-colors hover:text-white md:block lg:px-3 lg:text-xs lg:tracking-[0.12em]">
               Súmate
             </Link>
             <Link
@@ -231,7 +140,7 @@ export function SiteHeader() {
               scroll={false}
               aria-label="Entrar al área editorial"
               onClick={() => handleNavigation(loginItem.href)}
-              className={`focus-ring hidden items-center gap-2 rounded-full border px-3 py-2 text-[10px] font-bold uppercase tracking-[0.08em] transition-colors md:inline-flex lg:px-4 lg:py-2.5 lg:text-xs lg:tracking-[0.1em] ${isDarkGlass ? (isActive(loginItem.href) ? "border-accent bg-accent/20 text-accent" : "border-white/25 text-white/80 hover:border-accent hover:text-accent") : (isActive(loginItem.href) ? "border-primary bg-primary/10 text-primary" : "border-ink/15 text-ink/70 hover:border-primary/40 hover:text-primary")}`}
+              className={`focus-ring hidden items-center gap-2 px-2 py-2 text-[10px] font-bold uppercase tracking-[0.08em] transition-colors md:inline-flex lg:px-3 lg:py-2.5 lg:text-xs lg:tracking-[0.1em] ${isActive(loginItem.href) ? "text-accent" : "text-white/75 hover:text-white"}`}
             >
               <LogIn size={15} aria-hidden="true" />
               {loginItem.label}
@@ -242,7 +151,7 @@ export function SiteHeader() {
               aria-expanded={isOpen}
               aria-controls="mobile-navigation"
               aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
-              className={`focus-ring grid h-10 w-10 place-items-center rounded-full border md:hidden ${isDarkGlass ? "border-white/25 text-white" : "border-ink/10 text-ink"}`}
+              className="focus-ring grid h-10 w-10 place-items-center rounded-full border border-white/25 text-white md:hidden"
               onClick={() => setIsOpen(!isOpen)}
             >
               {isOpen ? <X size={19} /> : <Menu size={19} />}
@@ -251,13 +160,13 @@ export function SiteHeader() {
         </div>
 
         {isOpen && (
-          <nav id="mobile-navigation" className={`max-h-[calc(100dvh-6rem)] overflow-y-auto border-t py-3 md:hidden ${isDarkGlass ? "border-white/15" : "border-ink/10"}`} aria-label="Menú móvil">
+          <nav id="mobile-navigation" className="max-h-[calc(100dvh-6rem)] overflow-y-auto border-t border-white/15 py-3 md:hidden" aria-label="Menú móvil">
             {mobileNavigation.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 scroll={false}
-                className={`focus-ring block rounded-xl px-3 py-3 text-sm font-semibold ${mobileNavBaseClass} ${item.href === loginItem.href ? `mt-2 border-t pt-4 ${isDarkGlass ? "border-white/15 text-accent" : "border-ink/10 text-primary"}` : ""}`}
+                className={`focus-ring block px-3 py-3 text-sm font-semibold ${mobileNavBaseClass} ${item.href === loginItem.href ? "mt-2 border-t border-white/15 pt-4 text-accent" : ""}`}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 onClick={() => handleNavigation(item.href)}
               >
