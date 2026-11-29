@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { Facebook, Instagram, Mail, MapPin, Phone, Youtube } from "lucide-react";
 import Image from "next/image";
 import { institutionalContact, socialLinks } from "@/content/contact";
 import { TrackedLink } from "@/components/analytics/tracked-link";
+import { useSiteLocale } from "./site-locale";
 
 export function Footer() {
+  const { copy } = useSiteLocale();
   const externalSocialLinks = {
     Facebook: socialLinks.find((link) => link.label === "Facebook")?.href ?? "#",
     Instagram: socialLinks.find((link) => link.label === "Instagram")?.href ?? "#",
@@ -29,22 +33,22 @@ export function Footer() {
 
           <div className="grid gap-8 sm:grid-cols-3">
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-accent">Explora</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-accent">{copy.footer.explore}</p>
               <div className="mt-5 space-y-3 text-sm font-semibold text-white/70">
                 <Link href="/" className="focus-ring block rounded-lg hover:text-accent">Inicio</Link>
-                <Link href="/curriculum-institucional#proposito" className="focus-ring block rounded-lg hover:text-accent">Nuestra labor</Link>
+                <Link href="/curriculum-institucional#proposito" className="focus-ring block rounded-lg hover:text-accent">{copy.footer.work}</Link>
                 <Link href="/cde" className="focus-ring block rounded-lg hover:text-accent">CDE</Link>
-                <Link href="/biblioteca" className="focus-ring block rounded-lg hover:text-accent">Recursos</Link>
-                <Link href="/blog" className="focus-ring block rounded-lg hover:text-accent">Blog</Link>
-                <Link href="/tienda" className="focus-ring block rounded-lg hover:text-accent">Tienda</Link>
-                <Link href="/contacto" className="focus-ring block rounded-lg hover:text-accent">Contacto</Link>
-                <Link href="/donacion" className="focus-ring block rounded-lg hover:text-accent">Donación</Link>
-                <Link href="/sumate" className="focus-ring block rounded-lg hover:text-accent">Súmate</Link>
+                <Link href="/biblioteca" className="focus-ring block rounded-lg hover:text-accent">{copy.footer.resources}</Link>
+                <Link href="/blog" className="focus-ring block rounded-lg hover:text-accent">{copy.nav.blog}</Link>
+                <Link href="/tienda" className="focus-ring block rounded-lg hover:text-accent">{copy.nav.store}</Link>
+                <Link href="/contacto" className="focus-ring block rounded-lg hover:text-accent">{copy.footer.contact}</Link>
+                <Link href="/donacion" className="focus-ring block rounded-lg hover:text-accent">{copy.footer.donation}</Link>
+                <Link href="/sumate" className="focus-ring block rounded-lg hover:text-accent">{copy.nav.join}</Link>
               </div>
             </div>
 
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-accent">Encuéntranos</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-accent">{copy.footer.findUs}</p>
               <div className="mt-5 space-y-4 text-sm text-white/70">
                 <TrackedLink eventName="contact_email_click" eventParams={{ location: "footer", source: "contact_details" }} href={`mailto:${institutionalContact.email}`} className="focus-ring flex min-w-0 items-start gap-2 break-words [overflow-wrap:anywhere] transition-colors hover:text-accent"><Mail size={16} className="mt-0.5 shrink-0 text-primary" />{institutionalContact.email}</TrackedLink>
                 <TrackedLink eventName="contact_phone_click" eventParams={{ location: "footer", source: "contact_details" }} href={`tel:${institutionalContact.phone.replace(/[^+\d]/g, "")}`} className="focus-ring flex min-w-0 items-start gap-2 break-words [overflow-wrap:anywhere] transition-colors hover:text-accent"><Phone size={16} className="mt-0.5 shrink-0 text-primary" />{institutionalContact.phone}</TrackedLink>
@@ -53,11 +57,11 @@ export function Footer() {
             </div>
 
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-accent">Legal</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-accent">{copy.footer.legal}</p>
               <div className="mt-5 space-y-3 text-sm font-semibold text-white/70">
-                <Link href="/transparencia" className="focus-ring block rounded-lg hover:text-accent">Transparencia</Link>
-                <Link href="/legal/donataria-donaciones" className="focus-ring block rounded-lg hover:text-accent">Donataria y donaciones</Link>
-                <Link href="/legal/politica-de-privacidad" className="focus-ring block rounded-lg hover:text-accent">Política de privacidad</Link>
+                <Link href="/transparencia" className="focus-ring block rounded-lg hover:text-accent">{copy.nav.transparency}</Link>
+                <Link href="/legal/donataria-donaciones" className="focus-ring block rounded-lg hover:text-accent">{copy.footer.donor}</Link>
+                <Link href="/legal/politica-de-privacidad" className="focus-ring block rounded-lg hover:text-accent">{copy.footer.privacy}</Link>
               </div>
             </div>
           </div>
@@ -65,7 +69,7 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col justify-between gap-3 border-t border-white/15 pt-5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40 sm:flex-row">
           <span>© 2026 Comunidad Crítica de Escultismo Popular, A. C.</span>
-          <span>Todos los derechos reservados</span>
+          <span>{copy.footer.rights}</span>
         </div>
       </div>
     </footer>

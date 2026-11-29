@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { DonationFloatingButton } from "@/components/donation-floating-button";
+import { SiteLocaleProvider } from "@/components/site-locale";
 import { defaultOgImage, absoluteUrl, siteDescription, siteName, siteUrl } from "@/lib/seo";
 import "./globals.css";
 
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es">
-      <body className="paper-grain"><a href="#contenido-principal" className="skip-link focus-ring">Saltar al contenido</a><GoogleAnalytics />{children}<DonationFloatingButton /></body>
+      <body className="paper-grain"><SiteLocaleProvider><a href="#contenido-principal" className="skip-link focus-ring">Saltar al contenido</a><GoogleAnalytics />{children}<DonationFloatingButton /></SiteLocaleProvider></body>
     </html>
   );
 }

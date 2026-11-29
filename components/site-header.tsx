@@ -5,19 +5,21 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { LanguageSwitcher } from "./language-switcher";
+import { useSiteLocale } from "./site-locale";
 
 const navigation = [
-  { label: "Inicio", href: "/" },
-  { label: "Currículum institucional", href: "/curriculum-institucional" },
-  { label: "Transparencia", href: "/transparencia" },
-  { label: "CDE", href: "/cde" },
-  { label: "Blog", href: "/blog" },
-  { label: "Tienda", href: "/tienda" },
-  { label: "Biblioteca", href: "/biblioteca" },
-];
+  { key: "home", href: "/" },
+  { key: "curriculum", href: "/curriculum-institucional" },
+  { key: "transparency", href: "/transparencia" },
+  { key: "cde", href: "/cde" },
+  { key: "blog", href: "/blog" },
+  { key: "store", href: "/tienda" },
+  { key: "library", href: "/biblioteca" },
+] as const;
 
-const loginItem = { label: "Entrar", href: "/login" };
-const mobileNavigation = [...navigation, { label: "Súmate", href: "/sumate" }, loginItem];
+const loginItem = { key: "login", href: "/login" } as const;
+const mobileNavigation = [...navigation, { key: "join", href: "/sumate" } as const, loginItem];
 
 function resetScrollPosition() {
   window.scrollTo({ top: 0, left: 0, behavior: "auto" });
@@ -28,6 +30,7 @@ function resetScrollPosition() {
 export function SiteHeader() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+  const { copy } = useSiteLocale();
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -126,14 +129,14 @@ export function SiteHeader() {
                 aria-current={isActive(item.href) ? "page" : undefined}
                 onClick={() => handleNavigation(item.href)}
               >
-                {item.label}
+                {copy.nav[item.key]}
               </Link>
             ))}
           </nav>
 
           <div className="order-2 flex items-center gap-2 xl:order-3 xl:gap-3">
             <Link href="/sumate" scroll={false} onClick={() => handleNavigation("/sumate")} className="focus-ring hidden px-2 py-2.5 text-[10px] font-bold uppercase tracking-[0.1em] text-accent transition-colors hover:text-white md:block lg:px-3 lg:text-xs lg:tracking-[0.12em]">
-              Súmate
+              {copy.nav.join}
             </Link>
             <Link
               href={loginItem.href}
@@ -143,8 +146,9 @@ export function SiteHeader() {
               className={`focus-ring hidden items-center gap-2 px-2 py-2 text-[10px] font-bold uppercase tracking-[0.08em] transition-colors md:inline-flex lg:px-3 lg:py-2.5 lg:text-xs lg:tracking-[0.1em] ${isActive(loginItem.href) ? "text-accent" : "text-white/75 hover:text-white"}`}
             >
               <LogIn size={15} aria-hidden="true" />
-              {loginItem.label}
+              {copy.nav.login}
             </Link>
+            <LanguageSwitcher />
             <button
               ref={menuButtonRef}
               type="button"
@@ -170,9 +174,10 @@ export function SiteHeader() {
                 aria-current={isActive(item.href) ? "page" : undefined}
                 onClick={() => handleNavigation(item.href)}
               >
-                {item.label}
+                {copy.nav[item.key]}
               </Link>
             ))}
+            <LanguageSwitcher mobile />
           </nav>
         )}
       </div>
