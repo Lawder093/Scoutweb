@@ -1,7 +1,7 @@
 "use client";
 
-import { LogIn, Menu, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ChevronDown, LogIn, Menu, X } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -28,10 +28,12 @@ function resetScrollPosition() {
 }
 
 export function SiteHeader() {
+  const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const { copy } = useSiteLocale();
   const [isOpen, setIsOpen] = useState(false);
+  const [isProjectsOpen, setIsProjectsOpen] = useState(false);
 
   useEffect(() => {
     const previousScrollRestoration = window.history.scrollRestoration;
@@ -88,8 +90,33 @@ export function SiteHeader() {
   }, [isOpen]);
 
   useEffect(() => {
+    setIsProjectsOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isProjectsOpen) return;
+
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) setIsProjectsOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsProjectsOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isProjectsOpen]);
+
+  useEffect(() => {
     const closeMenuOnDesktop = () => {
-      if (window.innerWidth >= 768) setIsOpen(false);
+      if (window.innerWidth >= 768) {
+        setIsOpen(false);
+        setIsProjectsOpen(false);
+      }
     };
 
     window.addEventListener("resize", closeMenuOnDesktop);
@@ -99,6 +126,7 @@ export function SiteHeader() {
   const isActive = (href: string) => href === "/" ? pathname === "/" : pathname.startsWith(href);
   const handleNavigation = (href: string) => {
     setIsOpen(false);
+    setIsProjectsOpen(false);
     if (!href.includes("#")) {
       resetScrollPosition();
     }
@@ -108,7 +136,7 @@ export function SiteHeader() {
   const mobileNavBaseClass = "text-white/80 hover:bg-white/10 hover:text-white";
 
   return (
-    <header className="site-header fixed inset-x-0 top-0 z-50">
+    <header ref={headerRef} className="site-header fixed inset-x-0 top-0 z-50">
       {isOpen && <button type="button" aria-label="Cerrar menú" className="fixed inset-0 z-40 bg-black/60 md:hidden" onClick={() => setIsOpen(false)} />}
       <div
         className="site-header__surface relative z-50 w-full"
@@ -121,16 +149,18 @@ export function SiteHeader() {
 
           <nav className="site-header__desktop-nav order-3 hidden items-center gap-0.5 md:mt-2 md:basis-full md:justify-center md:border-t md:pt-2 md:flex xl:order-2 xl:mt-0 xl:basis-auto xl:justify-start xl:border-t-0 xl:pt-0" aria-label="Navegación principal">
             {navigation.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                scroll={false}
-                className={`focus-ring whitespace-nowrap px-3 py-2 text-xs font-semibold transition-colors lg:px-3.5 ${navBaseClass} ${isActive(item.href) ? navActiveClass : ""}`}
-                aria-current={isActive(item.href) ? "page" : undefined}
-                onClick={() => handleNavigation(item.href)}
-              >
-                {copy.nav[item.key]}
-              </Link>
+              <Fragment key={item.href}>
+                {item.key === "transparency" && <button type="button" aria-expanded={isProjectsOpen} aria-controls="projects-menu" onClick={() => setIsProjectsOpen((current) => !current)} className={`focus-ring inline-flex items-center gap-1 whitespace-nowrap px-3 py-2 text-xs font-semibold transition-colors lg:px-3.5 ${isProjectsOpen || pathname.startsWith("/proyectos") ? navActiveClass : navBaseClass}`}>{copy.nav.projects}<ChevronDown size={13} className={`transition-transform ${isProjectsOpen ? "rotate-180" : ""}`} aria-hidden="true" /></button>}
+                <Link
+                  href={item.href}
+                  scroll={false}
+                  className={`focus-ring whitespace-nowrap px-3 py-2 text-xs font-semibold transition-colors lg:px-3.5 ${navBaseClass} ${isActive(item.href) ? navActiveClass : ""}`}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  onClick={() => handleNavigation(item.href)}
+                >
+                  {copy.nav[item.key]}
+                </Link>
+              </Fragment>
             ))}
           </nav>
 
@@ -163,19 +193,23 @@ export function SiteHeader() {
           </div>
         </div>
 
+        {isProjectsOpen && <div id="projects-menu" role="menu" className="site-header__projects-panel hidden border-t border-white/15 md:block"><div className="site-header__inner mx-auto grid w-[min(calc(100%-2rem),1240px)] gap-1 py-2 sm:grid-cols-2"><Link role="menuitem" href="/proyectos#coro" scroll={false} onClick={() => handleNavigation("/proyectos#coro")} className="focus-ring group px-4 py-3 transition-colors hover:bg-white/10"><span className="block text-sm font-bold text-white group-hover:text-accent">{copy.nav.choir}</span><span className="mt-1 block text-xs leading-5 text-white/55 group-hover:text-white/75">{copy.nav.choirDescription}</span></Link><Link role="menuitem" href="/proyectos#escuela-de-musica" scroll={false} onClick={() => handleNavigation("/proyectos#escuela-de-musica")} className="focus-ring group px-4 py-3 transition-colors hover:bg-white/10"><span className="block text-sm font-bold text-white group-hover:text-accent">{copy.nav.musicSchool}</span><span className="mt-1 block text-xs leading-5 text-white/55 group-hover:text-white/75">{copy.nav.musicSchoolDescription}</span></Link></div></div>}
+
         {isOpen && (
           <nav id="mobile-navigation" className="max-h-[calc(100dvh-6rem)] overflow-y-auto border-t border-white/15 py-3 md:hidden" aria-label="Menú móvil">
             {mobileNavigation.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                scroll={false}
-                className={`focus-ring block px-3 py-3 text-sm font-semibold ${mobileNavBaseClass} ${item.href === loginItem.href ? "mt-2 border-t border-white/15 pt-4 text-accent" : ""}`}
-                aria-current={isActive(item.href) ? "page" : undefined}
-                onClick={() => handleNavigation(item.href)}
-              >
-                {copy.nav[item.key]}
-              </Link>
+              <Fragment key={item.href}>
+                {item.key === "transparency" && <div className="border-t border-white/15 pt-2"><button type="button" aria-expanded={isProjectsOpen} aria-controls="mobile-projects-menu" onClick={() => setIsProjectsOpen((current) => !current)} className={`focus-ring flex w-full items-center justify-between px-3 py-3 text-sm font-semibold ${mobileNavBaseClass}`}>{copy.nav.projects}<ChevronDown size={16} className={`transition-transform ${isProjectsOpen ? "rotate-180" : ""}`} aria-hidden="true" /></button>{isProjectsOpen && <div id="mobile-projects-menu" className="border-l-2 border-accent/60 pb-2 pl-3"><Link href="/proyectos#coro" scroll={false} onClick={() => handleNavigation("/proyectos#coro")} className="focus-ring block px-3 py-2 text-sm font-semibold text-white/75 hover:text-accent">{copy.nav.choir}</Link><Link href="/proyectos#escuela-de-musica" scroll={false} onClick={() => handleNavigation("/proyectos#escuela-de-musica")} className="focus-ring block px-3 py-2 text-sm font-semibold text-white/75 hover:text-accent">{copy.nav.musicSchool}</Link></div>}</div>}
+                <Link
+                  href={item.href}
+                  scroll={false}
+                  className={`focus-ring block px-3 py-3 text-sm font-semibold ${mobileNavBaseClass} ${item.href === loginItem.href ? "mt-2 border-t border-white/15 pt-4 text-accent" : ""}`}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  onClick={() => handleNavigation(item.href)}
+                >
+                  {copy.nav[item.key]}
+                </Link>
+              </Fragment>
             ))}
             <LanguageSwitcher mobile />
           </nav>

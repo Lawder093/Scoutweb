@@ -15,6 +15,7 @@ export const siteCopy = {
     nav: {
       home: "Inicio",
       curriculum: "Currículum institucional",
+      projects: "Proyectos",
       transparency: "Transparencia",
       cde: "CDE",
       blog: "Blog",
@@ -22,6 +23,10 @@ export const siteCopy = {
       library: "Biblioteca",
       join: "Súmate",
       login: "Entrar",
+      choir: "Coro Esperanza Paulo Freire",
+      musicSchool: "Escuela de música",
+      choirDescription: "Música, escucha y encuentro para las juventudes.",
+      musicSchoolDescription: "Formación musical para aprender, crear y compartir.",
     },
     footer: {
       explore: "Explora",
@@ -88,6 +93,7 @@ export const siteCopy = {
     nav: {
       home: "Home",
       curriculum: "Institutional profile",
+      projects: "Projects",
       transparency: "Transparency",
       cde: "CDE",
       blog: "Stories",
@@ -95,6 +101,10 @@ export const siteCopy = {
       library: "Library",
       join: "Join us",
       login: "Sign in",
+      choir: "Coro Esperanza Paulo Freire",
+      musicSchool: "Music school",
+      choirDescription: "Music, listening and belonging for young people.",
+      musicSchoolDescription: "A space to learn, create and share through music.",
     },
     footer: {
       explore: "Explore",
@@ -161,6 +171,7 @@ export const siteCopy = {
     nav: {
       home: "Startseite",
       curriculum: "Institutionelles Profil",
+      projects: "Projekte",
       transparency: "Transparenz",
       cde: "CDE",
       blog: "Geschichten",
@@ -168,6 +179,10 @@ export const siteCopy = {
       library: "Bibliothek",
       join: "Mitmachen",
       login: "Einloggen",
+      choir: "Coro Esperanza Paulo Freire",
+      musicSchool: "Musikschule",
+      choirDescription: "Musik, Zuhören und Gemeinschaft für junge Menschen.",
+      musicSchoolDescription: "Ein Ort zum Lernen, Gestalten und Teilen durch Musik.",
     },
     footer: {
       explore: "Entdecken",
