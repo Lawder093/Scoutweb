@@ -176,7 +176,7 @@ const privacidad: LegalPage = {
 
 const transparencia: LegalPage = {
   slug: "transparencia",
-  title: "Transparencia",
+  title: "Transparencia y rendición de cuentas",
   summary: "Informes institucionales, declaraciones de transparencia y documentos públicos de la asociación.",
   sourceUrl: "https://escultista.org/transparencia/",
   lastReviewed: "28 de enero de 2026",
