@@ -1,6 +1,6 @@
 "use client";
 
-import { Grid2X2, List, Search, SlidersHorizontal } from "lucide-react";
+import { Grid2X2, List, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { LibraryResource } from "@/lib/content/types";
 import { LibraryResourceCard } from "./library-resource-card";
@@ -17,6 +17,7 @@ export function LibraryBrowser({ resources }: { resources: LibraryResource[] }) 
   const [sort, setSort] = useState<SortOption>("order");
   const [visibleCount, setVisibleCount] = useState(LOAD_BATCH);
   const [view, setView] = useState<ViewOption>("grid");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const categories = useMemo(() => ["Todas", ...Array.from(new Set(resources.flatMap((resource) => resource.categories)))], [resources]);
@@ -67,7 +68,11 @@ export function LibraryBrowser({ resources }: { resources: LibraryResource[] }) 
 
   return (
     <div id="recursos" className="mt-14 scroll-mt-32">
-      <div className="rounded-[1.8rem] border border-ink/10 bg-paper p-5 shadow-card sm:p-6">
+      <div className="flex items-center justify-between gap-4 rounded-[1.4rem] border border-ink/10 bg-paper p-4 shadow-card sm:rounded-[1.8rem] sm:p-6">
+        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-secondary"><SlidersHorizontal size={15} /> Explorar todos los recursos</div>
+        <button type="button" aria-expanded={filtersOpen} aria-controls="library-filters" onClick={() => setFiltersOpen((current) => !current)} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/15 px-4 py-2.5 text-sm font-extrabold text-ink transition-colors hover:border-primary hover:text-primary md:hidden">{filtersOpen ? <X size={16} /> : <SlidersHorizontal size={16} />} {filtersOpen ? "Cerrar" : "Filtros"}</button>
+      </div>
+      <div id="library-filters" className={`${filtersOpen ? "block" : "hidden"} mt-3 rounded-[1.4rem] border border-ink/10 bg-paper p-4 shadow-card sm:p-6 md:mt-0 md:block md:rounded-[1.8rem]`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-secondary"><SlidersHorizontal size={15} /> Filtrar recursos</div>
           <div className="flex items-center gap-1 rounded-full border border-ink/10 p-1" role="group" aria-label="Vista de la biblioteca">
@@ -89,7 +94,7 @@ export function LibraryBrowser({ resources }: { resources: LibraryResource[] }) 
         </div>
       </div>
 
-      <p className="mt-7 text-sm font-bold text-ink/60" aria-live="polite">Mostrando {visibleResources.length} de {filteredResources.length} {filteredResources.length === 1 ? "recurso" : "recursos"}</p>
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-bold text-ink/60" aria-live="polite">Mostrando {visibleResources.length} de {filteredResources.length} {filteredResources.length === 1 ? "recurso" : "recursos"}</p>{(query || category !== "Todas" || tag !== "Todas" || sort !== "order") && <button type="button" onClick={() => { setQuery(""); setCategory("Todas"); setTag("Todas"); setSort("order"); resetVisibleResources(); }} className="focus-ring inline-flex min-h-11 items-center rounded-full border border-primary/25 px-4 py-2.5 text-xs font-extrabold text-primary transition-colors hover:bg-primary/10">Restablecer filtros</button>}</div>
 
       {visibleResources.length > 0 ? (
         <div className="mt-5">

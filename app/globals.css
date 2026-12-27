@@ -117,6 +117,28 @@ button {
   box-shadow: 0 18px 42px rgb(29 43 52 / 0.11), 0 4px 12px rgb(29 43 52 / 0.06);
 }
 
+.library-shelf__scroller {
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: rgb(131 24 23 / 0.35) transparent;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+
+.library-shelf__scroller::-webkit-scrollbar { height: 0.45rem; }
+.library-shelf__scroller::-webkit-scrollbar-track { background: transparent; }
+.library-shelf__scroller::-webkit-scrollbar-thumb { background: rgb(131 24 23 / 0.35); border-radius: 999px; }
+
+.library-cover--primary { background: var(--color-primary); color: white; }
+.library-cover--secondary { background: var(--color-secondary); color: white; }
+.library-cover--accent { background: var(--color-accent); color: var(--color-ink); }
+.library-cover--ink { background: var(--color-ink); color: white; }
+.library-cover--mist { background: var(--color-mist); color: var(--color-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .library-shelf__scroller { scroll-behavior: auto; }
+}
+
 @media (max-width: 640px) {
   .apple-module { width: calc(100% - 0.75rem); border-radius: 1.35rem; }
   .apple-intro { border-radius: 1.5rem; }

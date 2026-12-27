@@ -11,10 +11,32 @@ const toneClasses: Record<ContentTone, string> = {
   mist: "bg-mist text-ink",
 };
 
-export function LibraryResourceCard({ resource, compact = false }: { resource: LibraryResource; compact?: boolean }) {
-  const readerUrl = resource.readerUrl ?? `/biblioteca/${resource.slug}#lector-pdf`;
+type CardVariant = "grid" | "list" | "shelf";
 
-  if (!compact) {
+export function LibraryResourceCard({ resource, compact = false, variant }: { resource: LibraryResource; compact?: boolean; variant?: CardVariant }) {
+  const readerUrl = resource.readerUrl ?? `/biblioteca/${resource.slug}#lector-pdf`;
+  const cardVariant = variant ?? (compact ? "grid" : "list");
+
+  if (cardVariant === "shelf") {
+    return (
+      <article className="group w-[10.5rem] shrink-0 snap-start sm:w-[12rem] lg:w-[13rem]">
+        <Link href={readerUrl} aria-label={`Abrir vista previa de ${resource.title}`} className="focus-ring block rounded-[1.35rem]">
+          <div className={`library-cover ${toneClasses[resource.tone]} relative aspect-[2/3] overflow-hidden rounded-[1.35rem] ring-1 ring-ink/10`}>
+            {resource.coverImageUrl ? <Image src={resource.coverImageUrl} alt={`Portada de ${resource.title}`} fill className="object-contain p-3 transition duration-200 group-hover:scale-[1.03]" sizes="(max-width: 640px) 168px, (max-width: 1024px) 192px, 208px" /> : <BookOpen className="absolute bottom-5 right-5 opacity-20" size={48} strokeWidth={1.2} aria-hidden="true" />}
+            <span className="absolute inset-y-0 left-0 w-2 bg-black/10" aria-hidden="true" />
+            <span className="absolute left-4 top-4 text-xl font-black opacity-35">{String(resource.displayOrder).padStart(2, "0")}</span>
+          </div>
+          <div className="mt-4 px-1">
+            <p className="break-words text-[10px] font-extrabold uppercase tracking-[0.13em] text-ink/50">{resource.categories[0] ?? resource.creator}</p>
+            <h3 className="display-title mt-2 line-clamp-3 break-words text-xl leading-[0.98] text-ink">{resource.title}</h3>
+            <span className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-secondary">Leer <ArrowUpRight size={13} /></span>
+          </div>
+        </Link>
+      </article>
+    );
+  }
+
+  if (cardVariant === "list") {
     return (
       <article className="apple-card group flex flex-col gap-5 rounded-[1.6rem] bg-paper p-4 sm:flex-row sm:items-center sm:p-5">
         <Link href={readerUrl} aria-label={`Abrir vista previa de ${resource.title}`} className="focus-ring flex min-w-0 flex-1 flex-col gap-5 rounded-xl sm:flex-row sm:items-center">
@@ -42,8 +64,9 @@ export function LibraryResourceCard({ resource, compact = false }: { resource: L
   return (
     <article className="group min-w-0">
       <Link href={readerUrl} aria-label={`Abrir vista previa de ${resource.title}`} className="focus-ring block rounded-[1.35rem]">
-        <div className={`apple-card relative aspect-[0.72] overflow-hidden rounded-[1.35rem] ${toneClasses[resource.tone]} ring-1 ring-ink/10`}>
-          {resource.coverImageUrl ? <Image src={resource.coverImageUrl} alt="" fill className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03]" sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 220px" /> : <><div className="absolute -right-8 -top-8 h-36 w-36 rounded-full border-[18px] border-current opacity-15" aria-hidden="true" /><BookOpen className="absolute bottom-5 right-5 opacity-20" size={48} strokeWidth={1.2} aria-hidden="true" /></>}
+        <div className={`library-cover ${toneClasses[resource.tone]} relative aspect-[2/3] overflow-hidden rounded-[1.35rem] ring-1 ring-ink/10`}>
+          {resource.coverImageUrl ? <Image src={resource.coverImageUrl} alt={`Portada de ${resource.title}`} fill className="object-contain p-3 transition duration-200 group-hover:scale-[1.03]" sizes="(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 220px" /> : <><div className="absolute -right-8 -top-8 h-36 w-36 rounded-full border-[18px] border-current opacity-15" aria-hidden="true" /><BookOpen className="absolute bottom-5 right-5 opacity-20" size={48} strokeWidth={1.2} aria-hidden="true" /></>}
+          <span className="absolute inset-y-0 left-0 w-2 bg-black/10" aria-hidden="true" />
           <span className="absolute left-4 top-4 text-2xl font-black opacity-35">{String(resource.displayOrder).padStart(2, "0")}</span>
         </div>
         <div className="mt-4 px-1">
