@@ -98,7 +98,11 @@ const nextConfig = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 3600,
+    // Public editorial images change rarely; keeping optimized variants for a
+    // day avoids repeated upstream downloads from Supabase Storage.
+    minimumCacheTTL: 86400,
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920],
+    imageSizes: [32, 48, 64, 96, 128, 160, 256, 384],
     remotePatterns: [
       ...(supabaseHostname ? [{ protocol: "https", hostname: supabaseHostname, pathname: "/**" }] : []),
       { protocol: "https", hostname: "escultista.org", pathname: "/**" },

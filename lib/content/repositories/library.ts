@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Tables } from "@/lib/supabase/database.types";
 
 export type LibraryResourceRow = Tables<"library_resources">;
+const PUBLIC_COLUMNS = "id,slug,title,creator,description,cover_image_path,file_path,published_at,display_order,created_at";
 
 export async function listPublicLibraryResources(
   client: SupabaseClient<Database>,
@@ -11,7 +12,7 @@ export async function listPublicLibraryResources(
 ): Promise<LibraryResourceRow[]> {
   const { data, error } = await client
     .from("library_resources")
-    .select("*")
+    .select(PUBLIC_COLUMNS)
     .eq("is_public", true)
     .lte("published_at", new Date().toISOString())
     .order("display_order", { ascending: true })
@@ -31,7 +32,7 @@ export async function findPublicLibraryResource(
 ): Promise<LibraryResourceRow | null> {
   const { data, error } = await client
     .from("library_resources")
-    .select("*")
+    .select(PUBLIC_COLUMNS)
     .eq("slug", slug)
     .eq("is_public", true)
     .lte("published_at", new Date().toISOString())

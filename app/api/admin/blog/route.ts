@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getContentPermission } from "@/lib/auth/admin";
 import { CONTENT_ASSETS_BUCKET, resolvePublicAssetUrl } from "@/lib/content/storage";
@@ -158,6 +159,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "No se pudo guardar la entrada. Revisa la configuración de Supabase." }, { status: 500 });
     }
 
+    revalidateTag("content:blog", "max");
+    revalidatePath("/blog", "page");
     return NextResponse.json({ message: publish ? "Entrada publicada correctamente." : "Borrador guardado correctamente.", slug: data.slug }, { status: 201 });
   } catch (error) {
     if (uploadedPath) {
@@ -222,6 +225,8 @@ export async function PATCH(request: Request) {
       throw error;
     }
     if (uploadedPath && current?.data?.cover_image_path) await removeCoverImage(supabase, current.data.cover_image_path);
+    revalidateTag("content:blog", "max");
+    revalidatePath("/blog", "page");
     return NextResponse.json({ message: "Entrada actualizada correctamente." });
   } catch (error) {
     if (uploadedPath) {
@@ -248,6 +253,8 @@ export async function DELETE(request: Request) {
     const { error } = await supabase.from("blog_posts").delete().eq("id", id);
     if (error) throw error;
     await removeCoverImage(supabase, current?.cover_image_path ?? null);
+    revalidateTag("content:blog", "max");
+    revalidatePath("/blog", "page");
     return NextResponse.json({ message: "Entrada eliminada correctamente." });
   } catch (error) {
     console.error("No se pudo eliminar la entrada editorial", error);

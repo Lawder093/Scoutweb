@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createSupabasePublicServerClient } from "@/lib/supabase/public-server";
 import { fallbackBlogPostSummaries } from "./fallback-summaries";
 import { fallbackLibraryResources } from "./fallback-library";
@@ -20,6 +21,7 @@ export type CDEInstagramLink = {
 
 const tones: ContentTone[] = ["primary", "secondary", "accent", "mist", "ink", "accent"];
 const useSupabase = process.env.CONTENT_SOURCE !== "local" && Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL);
+const PUBLIC_CONTENT_REVALIDATE_SECONDS = 300;
 
 function toneAt(index: number): ContentTone {
   return tones[index % tones.length];
@@ -39,6 +41,42 @@ function logFallback(message: string, error: unknown): void {
   const detail = error instanceof Error ? error.message : "Error desconocido";
   console.warn(message + ": " + detail);
 }
+
+const getCachedBlogPostRows = unstable_cache(
+  async (limit: number) => {
+    const client = createSupabasePublicServerClient();
+    return listPublishedBlogPostSummaries(client, limit);
+  },
+  ["public-blog-post-summaries"],
+  { revalidate: PUBLIC_CONTENT_REVALIDATE_SECONDS, tags: ["content:blog"] },
+);
+
+const getCachedBlogPostRow = unstable_cache(
+  async (slug: string) => {
+    const client = createSupabasePublicServerClient();
+    return findPublishedBlogPost(client, slug);
+  },
+  ["public-blog-post"],
+  { revalidate: PUBLIC_CONTENT_REVALIDATE_SECONDS, tags: ["content:blog"] },
+);
+
+const getCachedLibraryResourceRows = unstable_cache(
+  async (limit: number) => {
+    const client = createSupabasePublicServerClient();
+    return listPublicLibraryResources(client, limit);
+  },
+  ["public-library-resource-summaries"],
+  { revalidate: PUBLIC_CONTENT_REVALIDATE_SECONDS, tags: ["content:library"] },
+);
+
+const getCachedLibraryResourceRow = unstable_cache(
+  async (slug: string) => {
+    const client = createSupabasePublicServerClient();
+    return findPublicLibraryResource(client, slug);
+  },
+  ["public-library-resource"],
+  { revalidate: PUBLIC_CONTENT_REVALIDATE_SECONDS, tags: ["content:library"] },
+);
 
 function mapBlogPostSummary(row: BlogPostSummaryRow, index: number, client: ReturnType<typeof createSupabasePublicServerClient>): BlogPostSummary {
   const publishedAt = row.published_at ?? row.created_at;
@@ -104,7 +142,7 @@ export async function getBlogPosts(limit = 12): Promise<BlogPostSummary[]> {
   if (!useSupabase) return fallbackBlogPostSummaries.slice(0, limit);
   try {
     const client = createSupabasePublicServerClient();
-    const rows = await listPublishedBlogPostSummaries(client, limit);
+    const rows = await getCachedBlogPostRows(limit);
     return rows.map((row, index) => mapBlogPostSummary(row, index, client));
   } catch (error) {
     logFallback("Contenido editorial no disponible; se utilizará el contenido local", error);
@@ -144,7 +182,7 @@ export const getBlogPostBySlug = cache(async (slug: string): Promise<BlogPost | 
   if (!useSupabase) return getLocalBlogPostBySlug(slug);
   try {
     const client = createSupabasePublicServerClient();
-    const row = await findPublishedBlogPost(client, slug);
+    const row = await getCachedBlogPostRow(slug);
     return row ? mapBlogPost(row, 0, client) : getLocalBlogPostBySlug(slug);
   } catch (error) {
     logFallback("Artículo editorial no disponible; se utilizará el contenido local", error);
@@ -156,7 +194,7 @@ export async function getLibraryResources(limit = 12): Promise<LibraryResource[]
   if (!useSupabase) return fallbackLibraryResources.slice(0, limit);
   try {
     const client = createSupabasePublicServerClient();
-    const rows = await listPublicLibraryResources(client, limit);
+    const rows = await getCachedLibraryResourceRows(limit);
     return rows.map((row, index) => mapLibraryResource(row, index, client));
   } catch (error) {
     logFallback("Biblioteca no disponible; se utilizará el contenido local", error);
@@ -168,7 +206,7 @@ export const getLibraryResourceBySlug = cache(async (slug: string): Promise<Libr
   if (!useSupabase) return fallbackLibraryResources.find((resource) => resource.slug === slug) ?? null;
   try {
     const client = createSupabasePublicServerClient();
-    const row = await findPublicLibraryResource(client, slug);
+    const row = await getCachedLibraryResourceRow(slug);
     return row ? mapLibraryResource(row, 0, client) : fallbackLibraryResources.find((resource) => resource.slug === slug) ?? null;
   } catch (error) {
     logFallback("Recurso editorial no disponible; se utilizará el contenido local", error);
