@@ -52,20 +52,39 @@ function rowValues(id: string, email: string, displayName: string, permissions: 
   };
 }
 
+function isDuplicateAuthError(error: unknown): boolean {
+  const value = typeof error === "object" && error !== null
+    ? error as { code?: unknown; message?: unknown; status?: unknown }
+    : {};
+  const code = typeof value.code === "string" ? value.code.toLowerCase() : "";
+  const message = typeof value.message === "string" ? value.message.toLowerCase() : "";
+  return code === "email_exists" || value.status === 422 || /already|exist|registered/.test(message);
+}
+
 export async function GET() {
   const owner = await getContentOwner();
   if (!owner) return NextResponse.json({ message: "Sólo el propietario puede administrar usuarios." }, { status: 403 });
 
   try {
     const supabase = createSupabaseAdminClient();
-    const [{ data: authUsers, error: authError }, { data: adminRows, error: adminError }] = await Promise.all([
-      supabase.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-      supabase.from("admin_users").select("id,email,display_name,can_manage_blog,can_manage_conecta,can_manage_activities,can_manage_instagram,is_active,created_at,updated_at"),
-    ]);
-    if (authError) throw authError;
+    const { data: adminRows, error: adminError } = await supabase
+      .from("admin_users")
+      .select("id,email,display_name,can_manage_blog,can_manage_conecta,can_manage_activities,can_manage_instagram,is_active,created_at,updated_at");
     if (adminError) throw adminError;
+
+    // The panel only needs the owner and users that have an admin_users row.
+    // Avoid listing every Auth account on every page load.
+    const userIds = Array.from(new Set([owner.id, ...(adminRows ?? []).map((row) => row.id)]));
+    const authUsers = await Promise.all(userIds.map(async (id) => {
+      const { data, error } = await supabase.auth.admin.getUserById(id);
+      if (error) {
+        console.error("No se pudo consultar una cuenta del panel", id, error);
+        return null;
+      }
+      return data.user;
+    }));
     const rowsById = new Map((adminRows ?? []).map((row) => [row.id, row]));
-    const users = (authUsers?.users ?? []).filter((user) => user.email).map((user) => {
+    const users = authUsers.filter((user): user is User => Boolean(user?.email)).map((user) => {
       const email = user.email!.toLowerCase();
       const row = rowsById.get(user.id);
       const isOwner = isContentAdminEmail(email);
@@ -106,20 +125,41 @@ export async function POST(request: Request) {
     const supabase = createSupabaseAdminClient();
     const { error: schemaError } = await supabase.from("admin_users").select("id").limit(1);
     if (schemaError) return NextResponse.json({ message: "Falta preparar la tabla de permisos de Supabase. No se creó ni modificó ninguna cuenta." }, { status: 503 });
-    const { data: listedUsers, error: listError } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    if (listError) throw listError;
-    let authUser: User | null = listedUsers.users.find((user) => user.email?.toLowerCase() === email) ?? null;
-    const message = "Usuario creado con contraseña asignada.";
-    if (!authUser) {
-      const { data, error } = await supabase.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { display_name: displayName } });
-      if (error) throw error;
-      authUser = data.user;
-    } else {
+
+    const { data: existingAdmin, error: existingAdminError } = await supabase
+      .from("admin_users")
+      .select("id")
+      .eq("email", email)
+      .maybeSingle();
+    if (existingAdminError) throw existingAdminError;
+    if (existingAdmin) {
       return NextResponse.json({ message: "Este correo ya tiene una cuenta. Modifica sus permisos o contraseña en la lista de usuarios; no se cambió su acceso." }, { status: 409 });
     }
+
+    const message = "Usuario creado con contraseña asignada.";
+    const { data, error: createError } = await supabase.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { display_name: displayName },
+    });
+    if (createError) {
+      if (isDuplicateAuthError(createError)) {
+        return NextResponse.json({ message: "Este correo ya tiene una cuenta. No se cambió su contraseña ni su acceso." }, { status: 409 });
+      }
+      throw createError;
+    }
+    const authUser = data.user;
     if (!authUser?.id) return NextResponse.json({ message: "No se pudo identificar al usuario." }, { status: 500 });
-    const { error } = await supabase.from("admin_users").upsert(rowValues(authUser.id, email, displayName, permissions, true), { onConflict: "id" });
-    if (error) throw error;
+
+    const { error: permissionsError } = await supabase
+      .from("admin_users")
+      .upsert(rowValues(authUser.id, email, displayName, permissions, true), { onConflict: "id" });
+    if (permissionsError) {
+      const { error: rollbackError } = await supabase.auth.admin.deleteUser(authUser.id);
+      if (rollbackError) console.error("No se pudo revertir la cuenta Auth creada", rollbackError);
+      throw permissionsError;
+    }
     return NextResponse.json({ message }, { status: 201 });
   } catch (error) {
     console.error("No se pudo crear el usuario del panel", error);

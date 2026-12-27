@@ -60,9 +60,12 @@ test("creating an existing panel user does not change their password", async () 
   const route = load("app/api/admin/users/route.ts", {
     "@/lib/auth/admin": { getContentOwner: async () => ({ id: "owner" }), isContentAdminEmail: () => false },
     "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
-      from: () => ({ select: () => ({ limit: async () => ({ error: null }) }) }),
+      from: () => ({ select: () => ({
+        limit: async () => ({ error: null }),
+        eq: () => ({ maybeSingle: async () => ({ data: { id: "existing" }, error: null }) }),
+      }) }),
       auth: { admin: {
-        listUsers: async () => ({ data: { users: [{ id: "existing", email: "qa@example.invalid" }] }, error: null }),
+        createUser: async () => { throw new Error("Auth creation must not run for an existing panel user"); },
         updateUserById: async () => { changed = true; },
       } },
     }) },
@@ -79,6 +82,34 @@ test("a missing permissions table fails before any Auth account creation", async
   });
   const response = await route.POST(new Request("https://qa.invalid", { method: "POST", body: JSON.stringify({ email: "qa@example.invalid", password: "test-only-password", permissions: { blog: true } }) }));
   assert.equal(response.status, 503);
+});
+
+test("creating a new panel user does not list every Auth account", async () => {
+  let listed = false;
+  let upserted = false;
+  const query = {
+    eq() { return this; },
+    async maybeSingle() { return { data: null, error: null }; },
+    async limit() { return { error: null }; },
+  };
+  const route = load("app/api/admin/users/route.ts", {
+    "@/lib/auth/admin": { getContentOwner: async () => ({ id: "owner" }), isContentAdminEmail: () => false },
+    "@/lib/supabase/admin": { createSupabaseAdminClient: () => ({
+      from: () => ({
+        select: () => query,
+        upsert: async () => { upserted = true; return { error: null }; },
+      }),
+      auth: { admin: {
+        listUsers: async () => { listed = true; throw new Error("listUsers must not be used"); },
+        createUser: async () => ({ data: { user: { id: "new-user" } }, error: null }),
+        deleteUser: async () => ({ error: null }),
+      } },
+    }) },
+  });
+  const response = await route.POST(new Request("https://qa.invalid", { method: "POST", body: JSON.stringify({ email: "new@example.invalid", password: "test-only-password", permissions: { blog: true } }) }));
+  assert.equal(response.status, 201);
+  assert.equal(listed, false);
+  assert.equal(upserted, true);
 });
 
 test("a postcard cannot be approved twice or silently renew its expiry", async () => {
