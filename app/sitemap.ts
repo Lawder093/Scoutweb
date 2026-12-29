@@ -14,6 +14,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/"), lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: absoluteUrl("/curriculum-institucional"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: absoluteUrl("/transparencia"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: absoluteUrl("/proyectos"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: absoluteUrl("/coro"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: absoluteUrl("/cde"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     ...Object.keys(cdes).map((slug) => ({ url: absoluteUrl(`/cde/${slug}`), lastModified: now, changeFrequency: "monthly" as const, priority: 0.7 })),
     ...Object.values(cdes).flatMap((cde) => cde.communities.map((community) => ({
