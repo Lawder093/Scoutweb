@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Tables } from "@/lib/supabase/database.types";
 
-export type LibraryResourceRow = Tables<"library_resources">;
+export type LibraryResourceRow = Pick<Tables<"library_resources">, "id" | "slug" | "title" | "creator" | "description" | "cover_image_path" | "file_path" | "published_at" | "display_order" | "created_at">;
 const PUBLIC_COLUMNS = "id,slug,title,creator,description,cover_image_path,file_path,published_at,display_order,created_at";
 
 export async function listPublicLibraryResources(

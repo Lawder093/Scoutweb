@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Tables } from "@/lib/supabase/database.types";
 
-export type BlogPostRow = Tables<"blog_posts">;
+export type BlogPostRow = Pick<Tables<"blog_posts">, "id" | "slug" | "title" | "excerpt" | "body" | "category" | "cover_image_path" | "source_url" | "author_name" | "categories" | "tags" | "published_at" | "created_at">;
 export type BlogPostSummaryRow = Pick<BlogPostRow, "id" | "slug" | "title" | "excerpt" | "category" | "cover_image_path" | "source_url" | "author_name" | "categories" | "tags" | "published_at" | "created_at">;
 
 const SUMMARY_COLUMNS = "id,slug,title,excerpt,category,cover_image_path,source_url,author_name,categories,tags,published_at,created_at";
