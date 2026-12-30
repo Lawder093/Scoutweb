@@ -13,6 +13,7 @@ import { resolvePublicAssetUrl, resolvePublicDownloadUrl } from "./storage";
 import { sanitizeHtml } from "./sanitize";
 import type { BlogPost, BlogPostSummary, ContentTone, LibraryResource } from "./types";
 import type { CDEActivity } from "@/content/cdes/types";
+import { libraryCoverSlugs } from "@/content/library-cover-manifest";
 
 export type CDEInstagramLink = {
   cdeSlug: "mexico" | "colombia" | "argentina";
@@ -34,6 +35,10 @@ function formatDate(date: string): string {
 function librarySectionFromCreator(creator: string): string {
   const section = creator.split("·").at(-1)?.trim();
   return section || "Recursos educativos";
+}
+
+function generatedLibraryCover(slug: string): string | null {
+  return libraryCoverSlugs.has(slug) ? `/images/library-covers/${slug}.jpg` : null;
 }
 
 function logFallback(message: string, error: unknown): void {
@@ -113,7 +118,7 @@ function mapLibraryResource(row: LibraryResourceRow, index: number, client: Retu
     tags: [],
     publishedAt,
     dateLabel: formatDate(publishedAt),
-    coverImageUrl: resolvePublicAssetUrl(client, row.cover_image_path),
+    coverImageUrl: resolvePublicAssetUrl(client, row.cover_image_path) ?? generatedLibraryCover(row.slug),
     readerUrl: "/biblioteca/" + row.slug + "#lector-pdf",
     fileUrl: resolvePublicAssetUrl(client, row.file_path),
     downloadUrl: resolvePublicDownloadUrl(client, row.file_path),
